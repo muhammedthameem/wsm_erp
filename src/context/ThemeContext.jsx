@@ -8,6 +8,11 @@ export const ThemeProvider = ({ children }) => {
     return savedTheme || 'light';
   });
 
+  const [primaryColor, setPrimaryColor] = useState(() => {
+    const savedColor = localStorage.getItem('primaryColor');
+    return savedColor || 'indigo'; // Default
+  });
+
   useEffect(() => {
     const html = document.documentElement;
     if (theme === 'dark') {
@@ -18,12 +23,26 @@ export const ThemeProvider = ({ children }) => {
     localStorage.setItem('theme', theme);
   }, [theme]);
 
+  useEffect(() => {
+    const html = document.documentElement;
+    // Remove any existing theme- classes
+    const classesToRemove = Array.from(html.classList).filter(className => className.startsWith('theme-'));
+    classesToRemove.forEach(className => html.classList.remove(className));
+    
+    // Add new theme class if not default
+    if (primaryColor !== 'indigo') {
+      html.classList.add(`theme-${primaryColor}`);
+    }
+    
+    localStorage.setItem('primaryColor', primaryColor);
+  }, [primaryColor]);
+
   const toggleTheme = () => {
     setTheme(prev => prev === 'light' ? 'dark' : 'light');
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, toggleTheme }}>
+    <ThemeContext.Provider value={{ theme, toggleTheme, primaryColor, setPrimaryColor }}>
       {children}
     </ThemeContext.Provider>
   );

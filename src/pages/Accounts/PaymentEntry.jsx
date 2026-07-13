@@ -36,7 +36,7 @@ const PaymentEntry = () => {
     {
       key: 'invoiceNumber',
       label: 'Invoice #',
-      render: (value) => <span className="font-semibold text-indigo-600">{value}</span>,
+      render: (value) => <span className="font-semibold text-primary-600">{value}</span>,
     },
     {
       key: 'customerName',

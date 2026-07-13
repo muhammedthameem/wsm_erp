@@ -50,7 +50,7 @@ const InvoiceList = () => {
     {
       key: 'invoiceNumber',
       label: 'Invoice #',
-      render: (value) => <span className="font-semibold text-indigo-600 dark:text-indigo-400">{value}</span>,
+      render: (value) => <span className="font-semibold text-primary-600 dark:text-primary-400">{value}</span>,
     },
     {
       key: 'customerName',

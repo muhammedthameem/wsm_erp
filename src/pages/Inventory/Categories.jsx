@@ -55,7 +55,7 @@ const Categories = () => {
       key: 'productCount',
       label: 'Products',
       render: (value) => (
-        <span className="bg-indigo-100 dark:bg-indigo-900/30 text-indigo-700 dark:text-indigo-300 px-3 py-1 rounded-full text-sm font-semibold">
+        <span className="bg-primary-100 dark:bg-primary-900 text-primary-700 dark:text-primary-300 px-3 py-1 rounded-full text-sm font-semibold">
           {value}
         </span>
       ),

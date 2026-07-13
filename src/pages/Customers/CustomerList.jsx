@@ -5,14 +5,25 @@ import { Card, Button, Input, DataTable, Modal } from '../../components';
 import { Search, Edit, Plus, Trash2 } from 'lucide-react';
 import { customersApi } from '../../services/resources';
 import { useConfirm } from '../../context/ConfirmContext';
+import { useForm } from 'react-hook-form';
+import toast from 'react-hot-toast';
 
 const Customers = () => {
   const confirm = useConfirm();
   const [customers, setCustomers] = useState([]);
-
   const [showModal, setShowModal] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
-  useEffect(() => { customersApi.list().then(setCustomers).catch(console.error); }, []);
+  const [editingCustomer, setEditingCustomer] = useState(null);
+
+  const { register, handleSubmit, reset, formState: { errors } } = useForm();
+
+  useEffect(() => { 
+    fetchCustomers(); 
+  }, []);
+
+  const fetchCustomers = () => {
+    customersApi.list().then(setCustomers).catch(console.error);
+  };
 
   const filteredCustomers = customers.filter(cust =>
     cust.shopName.toLowerCase().includes(searchTerm.toLowerCase()) ||
@@ -28,7 +39,55 @@ const Customers = () => {
     });
     
     if (isConfirmed) {
-      customersApi.remove(id).then(() => setCustomers(customers.filter(cust => cust._id !== id)));
+      customersApi.remove(id)
+        .then(() => {
+          setCustomers(customers.filter(cust => cust._id !== id));
+          toast.success('Customer deleted successfully');
+        })
+        .catch(() => toast.error('Failed to delete customer'));
+    }
+  };
+
+  const handleEditClick = (customer) => {
+    setEditingCustomer(customer);
+    reset({
+      shopName: customer.shopName,
+      ownerName: customer.ownerName,
+      mobile: customer.mobile,
+      city: customer.city,
+      creditLimit: customer.creditLimit,
+      status: customer.status,
+    });
+    setShowModal(true);
+  };
+
+  const handleAddClick = () => {
+    setEditingCustomer(null);
+    reset({
+      shopName: '',
+      ownerName: '',
+      mobile: '',
+      city: '',
+      creditLimit: 0,
+      status: 'active',
+    });
+    setShowModal(true);
+  };
+
+  const onSubmit = async (data) => {
+    try {
+      if (editingCustomer) {
+        await customersApi.update(editingCustomer._id, data);
+        toast.success('Customer updated successfully');
+      } else {
+        await customersApi.create(data);
+        toast.success('Customer added successfully');
+      }
+      setShowModal(false);
+      fetchCustomers();
+    } catch (error) {
+      toast.error(editingCustomer ? 'Failed to update customer' : 'Failed to add customer');
+      console.error(error);
     }
   };
 
@@ -55,7 +114,7 @@ const Customers = () => {
       label: 'Outstanding',
       render: (value) => (
         <span className={`font-semibold ${value > 0 ? 'text-red-600' : 'text-green-600'}`}>
-          ₹{value.toLocaleString()}
+          â‚¹{value.toLocaleString()}
         </span>
       ),
     },
@@ -83,7 +142,7 @@ const Customers = () => {
               <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Customers</h1>
               <p className="text-gray-600 dark:text-gray-400">Manage retail shop customers</p>
             </div>
-            <Button variant="primary" size="lg" icon={<Plus size={20} />} onClick={() => setShowModal(true)}>
+            <Button variant="primary" size="lg" icon={<Plus size={20} />} onClick={handleAddClick}>
               Add Customer
             </Button>
           </div>
@@ -106,7 +165,7 @@ const Customers = () => {
               data={filteredCustomers}
               actions={(customer) => (
                 <div className="flex gap-2">
-                  <button className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
+                  <button onClick={() => handleEditClick(customer)} className="p-2 hover:bg-gray-100 dark:hover:bg-gray-700 rounded-lg transition-colors">
                     <Edit size={16} className="text-blue-600" />
                   </button>
                   <button
@@ -121,6 +180,60 @@ const Customers = () => {
           </Card>
         </motion.div>
       </div>
+
+      <Modal
+        isOpen={showModal}
+        onClose={() => setShowModal(false)}
+        title={editingCustomer ? "Edit Customer" : "Add Customer"}
+        size="lg"
+      >
+        <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <Input
+              label="Shop Name"
+              placeholder="Enter shop name"
+              error={errors.shopName?.message}
+              {...register('shopName', { required: 'Shop name is required' })}
+            />
+            <Input
+              label="Owner Name"
+              placeholder="Enter owner name"
+              error={errors.ownerName?.message}
+              {...register('ownerName', { required: 'Owner name is required' })}
+            />
+            <Input
+              label="Mobile Number"
+              placeholder="Enter mobile number"
+              {...register('mobile')}
+            />
+            <Input
+              label="City"
+              placeholder="Enter city"
+              {...register('city')}
+            />
+            <Input
+              label="Credit Limit"
+              type="number"
+              placeholder="0"
+              {...register('creditLimit', { valueAsNumber: true })}
+            />
+            <div className="w-full">
+              <label className="block text-sm font-medium text-gray-700 dark:text-gray-300 mb-2">Status</label>
+              <select
+                className="w-full px-4 py-2.5 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none transition-colors duration-200"
+                {...register('status')}
+              >
+                <option value="active">Active</option>
+                <option value="inactive">Inactive</option>
+              </select>
+            </div>
+          </div>
+          <div className="flex justify-end gap-2 mt-6">
+            <Button type="button" variant="ghost" onClick={() => setShowModal(false)}>Cancel</Button>
+            <Button type="submit" variant="primary">{editingCustomer ? 'Update' : 'Save'}</Button>
+          </div>
+        </form>
+      </Modal>
     </MainLayout>
   );
 };

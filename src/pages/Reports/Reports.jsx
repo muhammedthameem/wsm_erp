@@ -18,12 +18,12 @@ const Reports = () => {
   ];
 
   const reports = [
-    { label: 'Daily Sales', value: 'sales', icon: '📊' },
-    { label: 'Customer Report', value: 'customer', icon: '👥' },
-    { label: 'Inventory Report', value: 'inventory', icon: '📦' },
-    { label: 'Profit Report', value: 'profit', icon: '💰' },
-    { label: 'Expense Report', value: 'expense', icon: '💸' },
-    { label: 'Outstanding Report', value: 'outstanding', icon: '⏰' },
+    { label: 'Daily Sales', value: 'sales', icon: 'Ã°Å¸â€œÅ ' },
+    { label: 'Customer Report', value: 'customer', icon: 'Ã°Å¸â€˜Â¥' },
+    { label: 'Inventory Report', value: 'inventory', icon: 'Ã°Å¸â€œÂ¦' },
+    { label: 'Profit Report', value: 'profit', icon: 'Ã°Å¸â€™Â°' },
+    { label: 'Expense Report', value: 'expense', icon: 'Ã°Å¸â€™Â¸' },
+    { label: 'Outstanding Report', value: 'outstanding', icon: 'Ã¢ÂÂ°' },
   ];
 
   return (
@@ -52,8 +52,8 @@ const Reports = () => {
                 onClick={() => setSelectedReport(report.value)}
                 className={`p-4 rounded-lg border-2 transition-all duration-200 text-center ${
                   selectedReport === report.value
-                    ? 'border-indigo-600 bg-indigo-50 dark:bg-indigo-900/20'
-                    : 'border-gray-200 dark:border-gray-700 hover:border-indigo-400'
+                    ? 'border-primary-600 bg-primary-50 dark:bg-primary-900'
+                    : 'border-gray-200 dark:border-gray-700 hover:border-primary-400'
                 }`}
               >
                 <div className="text-2xl mb-2">{report.icon}</div>
@@ -98,9 +98,9 @@ const Reports = () => {
         {/* Summary Cards */}
         <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} className="grid grid-cols-2 lg:grid-cols-4 gap-6">
           {[
-            { label: 'Total Sales', value: '₹3,45,000', change: '+15%' },
+            { label: 'Total Sales', value: 'Ã¢â€šÂ¹3,45,000', change: '+15%' },
             { label: 'Total Customers', value: '580', change: '+8%' },
-            { label: 'Avg Order Value', value: '₹5,950', change: '+5%' },
+            { label: 'Avg Order Value', value: 'Ã¢â€šÂ¹5,950', change: '+5%' },
             { label: 'Conversion Rate', value: '42%', change: '+3%' },
           ].map((stat, index) => (
             <Card key={index}>

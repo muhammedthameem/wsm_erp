@@ -6,15 +6,16 @@ import bcrypt from 'bcryptjs';
 import jwt from 'jsonwebtoken';
 
 const app = express();
-const port = Number(process.env.PORT || 3001);
+const port = Number(process.env.PORT || 3002);
 const jwtSecret = process.env.JWT_SECRET || 'replace-this-development-secret';
 
-app.use(cors({ origin: process.env.CLIENT_URL || 'http://localhost:3000' }));
+app.use(cors());
 app.use(express.json());
 
 const schemaOptions = { timestamps: true, versionKey: false };
 const User = mongoose.model('User', new mongoose.Schema({ name: { type: String, required: true }, email: { type: String, required: true, unique: true, lowercase: true }, password: { type: String, required: true }, role: { type: String, default: 'admin' } }, schemaOptions));
 const Category = mongoose.model('Category', new mongoose.Schema({ name: { type: String, required: true, unique: true, trim: true }, description: { type: String, default: '' } }, schemaOptions));
+const Color = mongoose.model('Color', new mongoose.Schema({ name: { type: String, required: true, unique: true, trim: true } }, schemaOptions));
 const Product = mongoose.model('Product', new mongoose.Schema({ name: { type: String, required: true }, sku: { type: String, required: true, unique: true }, barcode: String, brand: String, category: { type: mongoose.Schema.Types.ObjectId, ref: 'Category' }, unit: { type: String, default: 'Piece' }, purchasePrice: { type: Number, default: 0 }, sellingPrice: { type: Number, default: 0 }, stock: { type: Number, default: 0 }, minimumStock: { type: Number, default: 0 }, description: String, status: { type: String, enum: ['active', 'inactive'], default: 'active' } }, schemaOptions));
 const Customer = mongoose.model('Customer', new mongoose.Schema({ shopName: { type: String, required: true }, ownerName: { type: String, required: true }, mobile: String, city: String, creditLimit: { type: Number, default: 0 }, balance: { type: Number, default: 0 }, status: { type: String, enum: ['active', 'inactive'], default: 'active' } }, schemaOptions));
 const Invoice = mongoose.model('Invoice', new mongoose.Schema({ invoiceNumber: { type: String, required: true, unique: true }, customer: { type: mongoose.Schema.Types.ObjectId, ref: 'Customer', required: true }, amount: { type: Number, required: true }, paidAmount: { type: Number, default: 0 }, date: { type: Date, default: Date.now }, status: { type: String, enum: ['completed', 'pending', 'overdue'], default: 'pending' } }, schemaOptions));
@@ -42,11 +43,13 @@ app.get('/api/auth/me', authenticate, asyncRoute(async (req, res) => {
 
 function crud(path, Model, populate = '') {
   app.get(`/api/${path}`, authenticate, asyncRoute(async (_, res) => res.json(await Model.find().populate(populate).sort({ createdAt: -1 }))));
+  app.get(`/api/${path}/:id`, authenticate, asyncRoute(async (req, res) => { const item = await Model.findById(req.params.id).populate(populate); if (!item) return res.status(404).json({ message: 'Not found' }); res.json(item); }));
   app.post(`/api/${path}`, authenticate, asyncRoute(async (req, res) => res.status(201).json(await Model.create(req.body))));
   app.put(`/api/${path}/:id`, authenticate, asyncRoute(async (req, res) => { const item = await Model.findByIdAndUpdate(req.params.id, req.body, { new: true, runValidators: true }); if (!item) return res.status(404).json({ message: 'Not found' }); res.json(item); }));
   app.delete(`/api/${path}/:id`, authenticate, asyncRoute(async (req, res) => { const item = await Model.findByIdAndDelete(req.params.id); if (!item) return res.status(404).json({ message: 'Not found' }); res.status(204).end(); }));
 }
 crud('categories', Category);
+crud('colors', Color);
 crud('products', Product, 'category');
 crud('customers', Customer);
 crud('invoices', Invoice, 'customer');

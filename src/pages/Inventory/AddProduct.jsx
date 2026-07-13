@@ -1,29 +1,146 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { motion } from 'framer-motion';
-import { useForm } from 'react-hook-form';
-import { useNavigate } from 'react-router-dom';
+import { useForm, Controller } from 'react-hook-form';
+import { useNavigate, useParams, useLocation } from 'react-router-dom';
 import { MainLayout } from '../../layouts';
-import { Card, Button, Input, Modal } from '../../components';
+import { Card, Button, Input, Modal, CreatableSelectDropdown } from '../../components';
 import { ArrowLeft, Image } from 'lucide-react';
-import { productsApi } from '../../services/resources';
+import { productsApi, categoriesApi, colorsApi } from '../../services/resources';
+import toast from 'react-hot-toast';
 
 const AddProduct = () => {
   const navigate = useNavigate();
+  const { id } = useParams();
+  const location = useLocation();
   const [imagePreview, setImagePreview] = useState(null);
+  const [categoryOptions, setCategoryOptions] = useState([]);
+  const [colorOptions, setColorOptions] = useState([]);
+  
   const {
     register,
+    control,
     handleSubmit,
+    reset,
     formState: { errors },
   } = useForm();
 
+  useEffect(() => {
+    const loadDropdownData = async () => {
+      try {
+        const [cats, cols] = await Promise.all([
+          categoriesApi.list(),
+          colorsApi.list()
+        ]);
+        setCategoryOptions(cats.map(c => ({ value: c._id, label: c.name })));
+        setColorOptions(cols.map(c => ({ value: c._id, label: c.name })));
+      } catch (err) {
+        console.error('Failed to load dropdown data', err);
+      }
+    };
+    loadDropdownData();
+  }, []);
+
+  const handleCreateCategory = async (inputValue) => {
+    try {
+      const newCat = await categoriesApi.create({ name: inputValue });
+      const newOpt = { value: newCat._id, label: newCat.name };
+      setCategoryOptions(prev => [...prev, newOpt]);
+      return newOpt;
+    } catch (err) {
+      toast.error('Failed to create category');
+      return null;
+    }
+  };
+
+  const handleDeleteCategory = async (option) => {
+    try {
+      await categoriesApi.remove(option.value);
+      setCategoryOptions(prev => prev.filter(c => c.value !== option.value));
+      toast.success('Category deleted');
+    } catch (err) {
+      toast.error('Failed to delete category');
+    }
+  };
+
+  const handleCreateColor = async (inputValue) => {
+    try {
+      const newCol = await colorsApi.create({ name: inputValue });
+      const newOpt = { value: newCol._id, label: newCol.name };
+      setColorOptions(prev => [...prev, newOpt]);
+      return newOpt;
+    } catch (err) {
+      toast.error('Failed to create color');
+      return null;
+    }
+  };
+
+  const handleDeleteColor = async (option) => {
+    try {
+      await colorsApi.remove(option.value);
+      setColorOptions(prev => prev.filter(c => c.value !== option.value));
+      toast.success('Color deleted');
+    } catch (err) {
+      toast.error('Failed to delete color');
+    }
+  };
+
+  useEffect(() => {
+    if (id) {
+      const loadProduct = (product) => {
+        reset({
+          name: product.name,
+          code: product.sku,
+          barcode: product.barcode,
+          brand: product.brand,
+          category: product.category?._id || product.category?.name || product.category,
+          unit: product.unit,
+          size: product.size,
+          color: product.color,
+          purchasePrice: product.purchasePrice,
+          wholesalePrice: product.sellingPrice,
+          retailPrice: product.retailPrice,
+          stock: product.stock,
+          minimumStock: product.minimumStock,
+          description: product.description,
+        });
+      };
+
+      if (location.state?.product) {
+        loadProduct(location.state.product);
+      } else {
+        productsApi.get(id)
+          .then(loadProduct)
+          .catch(err => {
+            toast.error('Failed to load product details');
+            console.error(err);
+          });
+      }
+    }
+  }, [id, reset, location.state]);
+
   const onSubmit = async (data) => {
-    const { code, wholesalePrice, retailPrice, category, ...product } = data;
-    await productsApi.create({
-      ...product,
-      sku: code,
-      sellingPrice: wholesalePrice,
-    });
-    navigate('/inventory/products');
+    try {
+      const { code, wholesalePrice, retailPrice, category, ...product } = data;
+      const payload = {
+        ...product,
+        sku: code,
+        category,
+        retailPrice,
+        sellingPrice: wholesalePrice,
+      };
+
+      if (id) {
+        await productsApi.update(id, payload);
+        toast.success('Product updated successfully!');
+      } else {
+        await productsApi.create(payload);
+        toast.success('Product added successfully!');
+      }
+      navigate('/inventory/products');
+    } catch (err) {
+      toast.error(id ? 'Failed to update product' : 'Failed to add product');
+      console.error(err);
+    }
   };
 
   const handleImageUpload = (e) => {
@@ -50,8 +167,12 @@ const AddProduct = () => {
               <ArrowLeft size={24} className="text-gray-600 dark:text-gray-400" />
             </button>
             <div>
-              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">Add New Product</h1>
-              <p className="text-gray-600 dark:text-gray-400">Create a new product in your inventory</p>
+              <h1 className="text-3xl font-bold text-gray-900 dark:text-white">
+                {id ? 'Edit Details' : 'Add New Product'}
+              </h1>
+              <p className="text-gray-600 dark:text-gray-400">
+                {id ? 'Update product details in your inventory' : 'Create a new product in your inventory'}
+              </p>
             </div>
           </div>
         </motion.div>
@@ -86,11 +207,27 @@ const AddProduct = () => {
                   error={errors.brand?.message}
                   {...register('brand')}
                 />
-                <Input
-                  label="Category"
-                  placeholder="Select category"
-                  error={errors.category?.message}
-                  {...register('category', { required: 'Category is required' })}
+                <Controller
+                  name="category"
+                  control={control}
+                  rules={{ required: 'Category is required' }}
+                  render={({ field }) => (
+                    <CreatableSelectDropdown
+                      {...field}
+                      label="Category"
+                      required
+                      placeholder="Select or type category"
+                      options={categoryOptions}
+                      value={categoryOptions.find(c => c.value === field.value || c.label === field.value) || null}
+                      onChange={(val) => field.onChange(val ? val.value : '')}
+                      onCreateOption={async (inputValue) => {
+                        const newOpt = await handleCreateCategory(inputValue);
+                        if (newOpt) field.onChange(newOpt.value);
+                      }}
+                      onDeleteOption={handleDeleteCategory}
+                      error={errors.category?.message}
+                    />
+                  )}
                 />
                 <Input
                   label="Unit"
@@ -112,10 +249,25 @@ const AddProduct = () => {
                   placeholder="S, M, L, XL"
                   {...register('size')}
                 />
-                <Input
-                  label="Color"
-                  placeholder="Red, Blue, Green"
-                  {...register('color')}
+                <Controller
+                  name="color"
+                  control={control}
+                  render={({ field }) => (
+                    <CreatableSelectDropdown
+                      {...field}
+                      label="Color"
+                      placeholder="Select or type color"
+                      options={colorOptions}
+                      value={colorOptions.find(c => c.value === field.value || c.label === field.value) || null}
+                      onChange={(val) => field.onChange(val ? val.value : '')}
+                      onCreateOption={async (inputValue) => {
+                        const newOpt = await handleCreateColor(inputValue);
+                        if (newOpt) field.onChange(newOpt.value);
+                      }}
+                      onDeleteOption={handleDeleteColor}
+                      error={errors.color?.message}
+                    />
+                  )}
                 />
               </div>
             </Card>
@@ -198,7 +350,7 @@ const AddProduct = () => {
                 </label>
                 <textarea
                   placeholder="Enter product description..."
-                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-indigo-500 focus:outline-none transition-colors resize-none"
+                  className="w-full px-4 py-3 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none transition-colors resize-none"
                   rows={4}
                   {...register('description')}
                 />
@@ -211,11 +363,11 @@ const AddProduct = () => {
                 </label>
                 <div className="flex gap-4">
                   {imagePreview && (
-                    <div className="relative w-32 h-32 rounded-lg overflow-hidden border-2 border-indigo-500">
+                    <div className="relative w-32 h-32 rounded-lg overflow-hidden border-2 border-primary-500">
                       <img src={imagePreview} alt="Preview" className="w-full h-full object-cover" />
                     </div>
                   )}
-                  <label className="flex items-center justify-center w-32 h-32 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg cursor-pointer hover:border-indigo-500 transition-colors">
+                  <label className="flex items-center justify-center w-32 h-32 border-2 border-dashed border-gray-300 dark:border-gray-700 rounded-lg cursor-pointer hover:border-primary-500 transition-colors">
                     <Image size={32} className="text-gray-400" />
                     <input
                       type="file"
@@ -244,7 +396,7 @@ const AddProduct = () => {
               Cancel
             </Button>
             <Button type="submit" variant="primary">
-              Add Product
+              {id ? 'Update Product' : 'Add Product'}
             </Button>
           </motion.div>
         </form>

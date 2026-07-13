@@ -7,10 +7,10 @@ import { ShoppingCart, Users, ArrowUpDown, TrendingUp } from 'lucide-react';
 
 const Dashboard = () => {
   const stats = [
-    { label: 'Total Products', value: '1,250', icon: ShoppingCart, color: 'indigo' },
+    { label: 'Total Products', value: '1,250', icon: ShoppingCart, color: 'primary' },
     { label: 'Total Categories', value: '45', icon: ShoppingCart, color: 'emerald' },
     { label: 'Total Customers', value: '580', icon: Users, color: 'blue' },
-    { label: 'Total Sales', value: '₹25,45,000', icon: TrendingUp, color: 'purple' },
+    { label: 'Total Sales', value: 'â‚¹25,45,000', icon: TrendingUp, color: 'purple' },
   ];
 
   const salesData = [
@@ -198,7 +198,7 @@ const Dashboard = () => {
                     transition={{ delay: 0.7 + index * 0.1 }}
                     className="flex items-start gap-3 p-3 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors"
                   >
-                    <div className="w-2 h-2 rounded-full bg-indigo-600 mt-2 flex-shrink-0"></div>
+                    <div className="w-2 h-2 rounded-full bg-primary-600 mt-2 flex-shrink-0"></div>
                     <div className="flex-1 min-w-0">
                       <p className="text-sm font-medium text-gray-900 dark:text-white">{activity.description}</p>
                       <p className="text-xs text-gray-600 dark:text-gray-400">{activity.time}</p>

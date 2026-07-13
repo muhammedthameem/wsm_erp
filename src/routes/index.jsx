@@ -61,6 +61,14 @@ export const AppRoutes = () => {
           }
         />
         <Route
+          path="/inventory/products/edit/:id"
+          element={
+            <ProtectedRoute>
+              <AddProduct />
+            </ProtectedRoute>
+          }
+        />
+        <Route
           path="/inventory/categories"
           element={
             <ProtectedRoute>

@@ -27,7 +27,7 @@ export const Input = React.forwardRef(({
           className={`
             w-full px-4 py-2.5 rounded-lg border-2 border-gray-200 dark:border-gray-700
             bg-white dark:bg-gray-800 text-gray-900 dark:text-white
-            focus:border-indigo-500 focus:outline-none transition-colors duration-200
+            focus:border-primary-500 focus:outline-none transition-colors duration-200
             placeholder-gray-400 dark:placeholder-gray-500
             ${icon ? 'pl-10' : ''}
             ${error ? 'border-red-500 focus:border-red-500' : ''}

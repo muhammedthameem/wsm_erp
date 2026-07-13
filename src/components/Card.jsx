@@ -8,8 +8,8 @@ export const Card = ({
   return (
     <div
       className={`
-        bg-white dark:bg-gray-800 rounded-2xl shadow-card hover:shadow-card-hover
-        transition-shadow duration-300 p-6 border border-gray-100 dark:border-gray-700
+        bg-white dark:bg-gray-900 rounded-2xl card-shadow hover:-translate-y-1
+        transition-all duration-300 p-6 border border-gray-100 dark:border-gray-800
         ${className}
       `}
       {...props}

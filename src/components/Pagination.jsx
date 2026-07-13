@@ -50,7 +50,7 @@ export const Pagination = ({
             onClick={() => onPageChange(page)}
             className={`px-3 py-2 text-sm font-medium rounded-lg transition-colors ${
               page === currentPage
-                ? 'bg-indigo-600 text-white'
+                ? 'bg-primary-600 text-white'
                 : 'text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-700 border border-gray-300 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-600'
             }`}
           >

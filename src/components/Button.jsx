@@ -11,13 +11,13 @@ export const Button = ({
   className = '',
   ...props
 }) => {
-  const baseClasses = 'font-semibold rounded-lg transition-all duration-200 flex items-center gap-2 justify-center';
+  const baseClasses = 'font-semibold rounded-lg transition-all duration-300 flex items-center gap-2 justify-center hover:scale-[1.02] active:scale-[0.98] shadow-sm hover:shadow-md';
 
   const variantClasses = {
-    primary: 'bg-indigo-600 text-white hover:bg-indigo-700 disabled:bg-indigo-400',
+    primary: 'bg-primary-600 text-white hover:bg-primary-700 disabled:bg-primary-400',
     secondary: 'bg-emerald-600 text-white hover:bg-emerald-700 disabled:bg-emerald-400',
     danger: 'bg-red-600 text-white hover:bg-red-700 disabled:bg-red-400',
-    ghost: 'bg-transparent text-indigo-600 border-2 border-indigo-600 hover:bg-indigo-50 dark:hover:bg-indigo-900/20',
+    ghost: 'bg-transparent text-primary-600 border-2 border-primary-600 hover:bg-primary-50 dark:hover:bg-primary-900',
   };
 
   const sizeClasses = {

@@ -55,8 +55,8 @@ const Settings = () => {
               >
                 <Card className="flex items-start justify-between">
                   <div className="flex gap-4 flex-1">
-                    <div className="w-12 h-12 rounded-xl bg-indigo-100 dark:bg-indigo-900/30 flex items-center justify-center flex-shrink-0">
-                      <Icon className="text-indigo-600 dark:text-indigo-400" size={24} />
+                    <div className="w-12 h-12 rounded-xl bg-primary-100 dark:bg-primary-900 flex items-center justify-center flex-shrink-0">
+                      <Icon className="text-primary-600 dark:text-primary-400" size={24} />
                     </div>
                     <div>
                       <h3 className="text-lg font-bold text-gray-900 dark:text-white">{section.title}</h3>

@@ -14,7 +14,7 @@ export const Preloader = () => {
             duration: 2,
             ease: "linear"
           }}
-          className="absolute w-24 h-24 rounded-full border-t-2 border-r-2 border-indigo-500 opacity-80"
+          className="absolute w-24 h-24 rounded-full border-t-2 border-r-2 border-primary-500 opacity-80"
         />
         
         {/* Inner reverse-rotating ring */}
@@ -38,7 +38,7 @@ export const Preloader = () => {
           }}
           className="z-10 flex flex-col items-center justify-center bg-white dark:bg-gray-900 rounded-full w-12 h-12 shadow-glass"
         >
-          <PackageSearch size={20} className="text-indigo-600 dark:text-indigo-400" />
+          <PackageSearch size={20} className="text-primary-600 dark:text-primary-400" />
         </motion.div>
       </div>
       

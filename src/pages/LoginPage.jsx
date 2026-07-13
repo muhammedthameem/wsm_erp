@@ -34,7 +34,7 @@ const LoginPage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-50 via-white to-emerald-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
+    <div className="min-h-screen bg-gradient-to-br from-primary-50 via-white to-emerald-50 dark:from-gray-950 dark:via-gray-900 dark:to-gray-950 flex items-center justify-center p-4">
       <motion.div
         initial={{ opacity: 0, y: 20 }}
         animate={{ opacity: 1, y: 0 }}
@@ -43,7 +43,7 @@ const LoginPage = () => {
       >
         {/* Animated Background */}
         <div className="absolute inset-0 -z-10">
-          <div className="absolute top-20 left-20 w-72 h-72 bg-indigo-300/20 rounded-full mix-blend-multiply filter blur-3xl animate-pulse"></div>
+          <div className="absolute top-20 left-20 w-72 h-72 bg-primary-200 rounded-full mix-blend-multiply filter blur-3xl animate-pulse"></div>
           <div className="absolute bottom-20 right-20 w-72 h-72 bg-emerald-300/20 rounded-full mix-blend-multiply filter blur-3xl animate-pulse" style={{ animationDelay: '2s' }}></div>
         </div>
 
@@ -55,7 +55,7 @@ const LoginPage = () => {
               initial={{ scale: 0 }}
               animate={{ scale: 1 }}
               transition={{ delay: 0.2, type: 'spring', stiffness: 200 }}
-              className="w-16 h-16 bg-gradient-to-br from-indigo-600 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4"
+              className="w-16 h-16 bg-gradient-to-br from-primary-600 to-emerald-600 rounded-2xl flex items-center justify-center mx-auto mb-4"
             >
               <span className="text-white font-bold text-2xl">WSM</span>
             </motion.div>
@@ -109,7 +109,7 @@ const LoginPage = () => {
                 <input
                   type={showPassword ? 'text' : 'password'}
                   placeholder="Enter your password"
-                  className="w-full px-4 py-2.5 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-indigo-500 focus:outline-none transition-colors"
+                  className="w-full px-4 py-2.5 rounded-lg border-2 border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-900 dark:text-white focus:border-primary-500 focus:outline-none transition-colors"
                   {...register('password', {
                     required: 'Password is required',
                     minLength: {
@@ -136,12 +136,12 @@ const LoginPage = () => {
               <label className="flex items-center gap-2 cursor-pointer text-gray-700 dark:text-gray-300">
                 <input
                   type="checkbox"
-                  className="w-4 h-4 rounded border-2 border-gray-300 dark:border-gray-600 text-indigo-600 cursor-pointer"
+                  className="w-4 h-4 rounded border-2 border-gray-300 dark:border-gray-600 text-primary-600 cursor-pointer"
                   {...register('rememberMe')}
                 />
                 Remember me
               </label>
-              <a href="#" className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">
+              <a href="#" className="text-primary-600 dark:text-primary-400 hover:underline font-semibold">
                 Forgot Password?
               </a>
             </div>
@@ -161,7 +161,7 @@ const LoginPage = () => {
           {/* Footer */}
           <p className="text-center text-sm text-gray-600 dark:text-gray-400 mt-6">
             Don't have an account?{' '}
-            <a href="#" className="text-indigo-600 dark:text-indigo-400 hover:underline font-semibold">
+            <a href="#" className="text-primary-600 dark:text-primary-400 hover:underline font-semibold">
               Contact Administrator
             </a>
           </p>
@@ -173,7 +173,7 @@ const LoginPage = () => {
           transition={{ duration: 4, repeat: Infinity }}
           className="mt-8 text-center text-sm text-gray-600 dark:text-gray-400"
         >
-          💼 Professional Wholesale Management
+          Ã°Å¸â€™Â¼ Professional Wholesale Management
         </motion.div>
       </motion.div>
     </div>
